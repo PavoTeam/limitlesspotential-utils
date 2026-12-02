@@ -23,6 +23,7 @@
 **/
 
 using System.Runtime.Versioning;
+using System.Security;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
 
@@ -36,10 +37,17 @@ public static partial class Path
 	[SupportedOSPlatform( "windows" )]
 	public static string? SteamWindows()
 	{
-		string? path = Registry.GetValue( @"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Valve\Steam", "InstallPath", null ) as string
-			?? Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Valve\Steam", "InstallPath", null ) as string;
+		try
+		{
+			string? path = Registry.GetValue( @"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Valve\Steam", "InstallPath", null ) as string
+				?? Registry.GetValue( @"HKEY_LOCAL_MACHINE\SOFTWARE\Valve\Steam", "InstallPath", null ) as string;
 
-		return Directory.Exists(path) ? path : null;
+			return Directory.Exists( path ) ? path : null;
+		}
+		catch( Exception error ) when( error is SecurityException or IOException or UnauthorizedAccessException )
+		{
+			return null;
+		}
 	}
 
 	public static string? SteamLinux()
@@ -58,7 +66,7 @@ public static partial class Path
 
 	/// <summary>
 	/// Gets the full path to the Steam installation.
-	/// <summary>
+	/// </summary>
 	public static string? Steam()
 	{
 		if( OperatingSystem.IsWindows() )
