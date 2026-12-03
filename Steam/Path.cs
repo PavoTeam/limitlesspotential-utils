@@ -114,12 +114,4 @@ public static partial class Path
 
 		return null;
 	}
-
-	/// <summary>
-	/// Gets the full path to the Half-Life installation.
-	/// </summary>
-	public static string? HalfLife()
-	{
-		return Game( "Half-Life" );
-	}
 }
